@@ -122,84 +122,57 @@ def plot(R):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    import matplotlib.ticker
     plt.rcParams.update({"font.size": 10.5, "axes.spines.top": False,
                          "axes.spines.right": False, "axes.edgecolor": "#888",
                          "axes.labelcolor": "#222", "xtick.color": "#555",
                          "ytick.color": "#555"})
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.5, 4.9), constrained_layout=True)
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(10, 4.3), constrained_layout=True)
     pts = dsmc_points()
+    short = {1.0: "rough", 0.5: "half rough", 0.0: "shiny"}
 
-    # ---- A: pointing --------------------------------------------------------
+    # ---- A: perfect collector, against angle ---------------------------------
     for s in SIGMAS:
-        k = f"{s:g}"
-        e = np.array(R["pointing"][k])
-        ls, mk = STYLES[s]
-        a1.plot(R["alphas"], e[:, 0], ls, color=COLORS[s], lw=2, marker=mk, ms=5,
-                label=NAMES[s] + " walls")
-        above = s == 0.0
-        a1.annotate(NAMES[s], (R["alphas"][-1], e[-1, 0]), xytext=(0, 9 if above else -10),
-                    textcoords="offset points", ha="right", va="bottom" if above else "top",
-                    fontsize=9.5, color="#222")
-    lab = True
-    for s, al, et, se, _ in pts:
-        a1.errorbar(al, et, yerr=2 * se, fmt="D", ms=9, mfc="white", mec="#111",
-                    mew=1.6, ecolor="#111", zorder=5,
-                    label="dsmcFoam (± 2 s.e.)" if lab else None)
-        lab = False
-    a1.set_xlabel("angle of attack  [deg]")
-    a1.set_ylabel("collection efficiency  η")
+        e = np.array(R["pointing"][f"{s:g}"])
+        ls, _ = STYLES[s]
+        a1.plot(R["alphas"], e[:, 0], ls, color=COLORS[s], lw=2.2)
+        a1.annotate(short[s], (R["alphas"][-1], e[-1, 0]), xytext=(0, 8 if s == 0.0 else -8),
+                    textcoords="offset points", ha="right",
+                    va="bottom" if s == 0.0 else "top", fontsize=10.5, color="#222")
+    for i, (s, al, et, se, _) in enumerate(pts):
+        a1.plot(al, et, "D", ms=8, mfc="white", mec="#111", mew=1.5, zorder=5,
+                label="full DSMC run" if i == 0 else None)
+    a1.set_xlabel("angle to the flow  [deg]")
+    a1.set_ylabel("share of air reaching the thruster")
     a1.set_xlim(-1, 31)
-    a1.set_ylim(0, 1.05)
-    a1.grid(alpha=0.25)
-    a1.set_title("A.  Collector takes everything (p = 1)", loc="left", fontsize=11)
-    a1.legend(loc="lower left", frameon=False, fontsize=9)
+    a1.set_title("Thruster takes all the air", loc="left", fontsize=11.5)
+    a1.legend(loc="lower left", frameon=False, fontsize=10)
 
-    # ---- B: back-flow -------------------------------------------------------
-    pp = np.linspace(0.02, 1, 200)
-    for s in SIGMAS:
-        k = f"{s:g}"
-        tb = R["tau_b"][k][0]
-        ls, mk = STYLES[s]
-        for a, alpha_ls_alpha in (("0", 1.0), ("10", 0.45)):
-            e = np.array(R["backflow"][k][a])
-            tf = e[-1, 0]
-            a2.plot(pp, tf * pp / (pp + (1 - pp) * tb), ls, color=COLORS[s], lw=2,
-                    alpha=alpha_ls_alpha)
-            a2.plot(R["captures"], e[:, 0], mk, color=COLORS[s], ms=5, alpha=alpha_ls_alpha,
-                    mec="white", mew=0.8)
-    a2.plot([], [], "k-", lw=2, label="0°")
-    a2.plot([], [], "k-", lw=2, alpha=0.45, label="10°")
-    a2.plot([], [], "o", color="#777", label="test particles")
-    a2.plot([], [], "-", color="#777", label="balance  τ_f p / (p + (1−p) τ_b)")
-    tf0 = np.array(R["backflow"]["1"]["0"])[-1, 0]
-    tb1 = R["tau_b"]["1"][0]
-    pc = crossover(tf0, tb1)
-    pc10 = crossover(np.array(R["backflow"]["1"]["10"])[-1, 0], tb1)
-    a2.axvline(pc, color="#999", lw=1, ls="-", zorder=0)
-    a2.axvline(pc10, color="#bbb", lw=1, ls="-", zorder=0)
-    a2.annotate(f"rough beats shiny below\np ≈ {pc10:.2f} (10°), {pc:.2f} (0°)", (pc10, 0.04),
-                xytext=(-6, 0), textcoords="offset points", ha="right", fontsize=9, color="#333")
-    a2.text(0.025, 0.66, "shiny: η = p at any angle\n(0° and 10° coincide)",
-            transform=a2.transAxes, ha="left", va="top", fontsize=9, color="#333")
-    a2.text(0.025, 0.735, "wall colours as in A", transform=a2.transAxes, ha="left", va="top",
-            fontsize=9, color="#555")
-    a2.set_xlabel("probability p that the thruster takes a molecule that reaches it")
-    a2.set_ylabel("collection efficiency  η")
-    a2.set_xlim(0, 1.02)
-    a2.set_ylim(0, 1.05)
-    a2.grid(alpha=0.25)
-    a2.set_title("B.  Thruster sends some gas back (p < 1)", loc="left", fontsize=11)
-    a2.legend(loc="upper left", frameon=False, fontsize=9)
+    # ---- B: thruster sends gas back, aligned -----------------------------------
+    pp = np.linspace(0.0, 1, 200)
+    for s in (1.0, 0.0):
+        tb = R["tau_b"][f"{s:g}"][0]
+        tf = np.array(R["backflow"][f"{s:g}"]["0"])[-1, 0]
+        ls, _ = STYLES[s]
+        a2.plot(pp, tf * pp / (pp + (1 - pp) * tb), ls, color=COLORS[s], lw=2.2)
+    pc = crossover(np.array(R["backflow"]["1"]["0"])[-1, 0], R["tau_b"]["1"][0])
+    a2.axvspan(0, pc, color="#257de0", alpha=0.07, lw=0)
+    a2.text(pc / 2, 0.93, "rough walls better", ha="center", fontsize=10.5, color="#222")
+    a2.text((1 + pc) / 2, 0.45, "shiny\nbetter", ha="center", va="center",
+            fontsize=10.5, color="#222")
+    a2.text(0.42, 0.66, "rough", fontsize=10.5, color="#222", ha="right")
+    a2.text(0.45, 0.36, "shiny", fontsize=10.5, color="#222", ha="left")
+    a2.set_xlabel("share the thruster takes (rest bounces back)")
+    a2.set_xlim(0, 1)
+    a2.set_title("Thruster sends some air back (aligned)", loc="left", fontsize=11.5)
 
-    fig.suptitle("Intake collection efficiency for rough and shiny walls: "
-                 "one 0.2 m square duct, L/W = 3, 200 km", fontsize=12, x=0.01, ha="left")
-    fig.text(0.01, -0.035,
-             "Free-molecular test-particle model of the dsmcFoam case (no collisions; "
-             "walls at 300 K). A straight specular duct passes every molecule that enters, "
-             "at any angle: its axial velocity never changes.\n"
-             "Not a full intake: Romano et al. (2021) report η_c < 0.46 (diffuse) and "
-             "< 0.94 (specular) for complete designs with a thruster, different geometry.",
-             fontsize=8.5, color="#444", ha="left", va="top")
+    for ax in (a1, a2):
+        ax.set_ylim(0, 1.05)
+        ax.grid(alpha=0.25)
+        ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    a2.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
+    fig.suptitle("Rough or shiny intake walls? (satellite at 200 km)",
+                 fontsize=13, x=0.01, ha="left")
     os.makedirs(os.path.dirname(FIGURE), exist_ok=True)
     fig.savefig(FIGURE, dpi=200, bbox_inches="tight")
     print("wrote", FIGURE)
