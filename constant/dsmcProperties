@@ -1,0 +1,86 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dsmcProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "$FOAM_CASE/system/caseParameters"
+
+// Each simulated particle stands for this many real molecules.
+nEquivalentParticles            $nEquivalentParticles;
+
+// Satellite surfaces (all of them), chosen in system/caseParameters.
+// MaxwellianThermal: a molecule that hits a wall forgets its incoming
+// velocity and leaves in a random direction (cosine law) with a Maxwellian
+// speed at the wall temperature (boundaryT on the satellite patch = Twall).
+// SpecularReflection: the normal velocity component flips, nothing else.
+WallInteractionModel            $wallModel;
+MixedDiffuseSpecularCoeffs
+{
+    diffuseFraction             $diffuseFraction;
+}
+
+// Molecule-molecule collisions: variable hard sphere with Larsen-Borgnakke
+// exchange of rotational energy. At 200 km the mean free path is ~200 m, so
+// collisions barely matter near a 1 m satellite; they are kept so that the
+// model is complete and nothing is assumed away.
+BinaryCollisionModel            LarsenBorgnakkeVariableHardSphere;
+LarsenBorgnakkeVariableHardSphereCoeffs
+{
+    Tref                        273;
+    relaxationCollisionNumber   5.0;
+}
+
+// Ambient gas enters through every boundary of type "patch" with Bird's
+// drifting-Maxwellian flux at boundaryT and boundaryU (0.orig).
+InflowBoundaryModel             FreeStream;
+FreeStreamCoeffs
+{
+    numberDensities
+    {
+        O       $nO;
+        N2      $nN2;
+        O2      $nO2;
+    };
+}
+
+typeIdList                      (O N2 O2);
+
+// Bird (1994), Table A1 and A2: VHS diameter at Tref = 273 K, viscosity
+// exponent omega.
+moleculeProperties
+{
+    O
+    {
+        mass                        2.657e-26;
+        diameter                    3.0e-10;
+        internalDegreesOfFreedom    0;
+        omega                       0.75;
+    }
+    N2
+    {
+        mass                        4.652e-26;
+        diameter                    4.17e-10;
+        internalDegreesOfFreedom    2;
+        omega                       0.74;
+    }
+    O2
+    {
+        mass                        5.314e-26;
+        diameter                    4.07e-10;
+        internalDegreesOfFreedom    2;
+        omega                       0.77;
+    }
+}
+
+// ************************************************************************* //

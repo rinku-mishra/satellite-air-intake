@@ -1,0 +1,145 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      controlDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// The run has two phases. Allrun switches between them by rewriting the
+// one-line file system/runPhase ("phase movie;" or "phase average;"):
+//   movie,   0 -> tMovie: impulsive start; full particle snapshots every
+//                         dtFrame for the animation
+//   average, -> tEnd:     steady state; fields averaged from tAverage and
+//                         written every dtWindow (one averaging window)
+
+#include "caseParameters"
+#include "runPhase"
+
+application     dsmcFoam;
+
+startFrom       latestTime;
+startTime       0;
+stopAt          endTime;
+deltaT          $deltaT;
+writeControl    runTime;
+
+#ifeq $phase movie
+    endTime         $tMovie;
+    writeInterval   $dtFrame;
+#else
+    endTime         $tEnd;
+    writeInterval   $dtWindow;
+#endif
+
+purgeWrite      0;
+writeFormat     binary;
+writePrecision  10;
+writeCompression off;
+timeFormat      general;
+timePrecision   8;
+runTimeModifiable false;
+adjustTimeStep  no;
+
+functions
+{
+    // Time averages of the sampled fields (rhoNMean, momentumMean, ...).
+    // DSMC fields from a single step are pure noise; only averages mean
+    // anything.
+    fieldAverage1
+    {
+        type            fieldAverage;
+        libs            (fieldFunctionObjects);
+        writeControl    writeTime;
+        timeStart       $tAverage;
+        fields
+        (
+            rhoN      { mean on; prime2Mean off; base time; }
+            rhoM      { mean on; prime2Mean off; base time; }
+            dsmcRhoN  { mean on; prime2Mean off; base time; }
+            momentum  { mean on; prime2Mean off; base time; }
+            linearKE  { mean on; prime2Mean off; base time; }
+            internalE { mean on; prime2Mean off; base time; }
+            iDof      { mean on; prime2Mean off; base time; }
+            q         { mean on; prime2Mean off; base time; }
+            fD        { mean on; prime2Mean off; base time; }
+        );
+    }
+
+    // THE RESULT. Integral of the averaged mass flux rho*u over the middle
+    // of the duct. In steady state the net axial mass flow mdot is the same
+    // at every cross-section, so  integral(rho u_x dV) = mdot * (length of
+    // the zone). post/intake_efficiency.py turns this into the collection
+    // efficiency eta = mdot / (rho_inf * U * A_mouth).
+    intakeMassFlow
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    writeTime;
+        timeStart       $tAverage;
+        log             true;
+        writeFields     false;
+        regionType      cellZone;
+        name            ductCore;
+        operation       volIntegrate;
+        fields          (momentumMean);
+    }
+
+    // Start-up monitor: real molecules in the duct and in the whole box,
+    // every 5 steps. Shows when the gas has settled.
+    ductInventory
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   5;
+        log             false;
+        writeFields     false;
+        regionType      cellZone;
+        name            ductCore;
+        operation       volIntegrate;
+        fields          (rhoN rhoM);
+    }
+    boxInventory
+    {
+        type            volFieldValue;
+        libs            (fieldFunctionObjects);
+        writeControl    timeStep;
+        writeInterval   5;
+        log             false;
+        writeFields     false;
+        regionType      all;
+        operation       volIntegrate;
+        fields          (rhoN);
+    }
+
+    // Aerodynamic force on the satellite walls: momentum deposited by
+    // molecules in each step (fD), written every step and averaged in
+    // post/intake_efficiency.py. (In v2606, forces on the time-averaged
+    // fDMean returned values that jump from step to step, so it is not used.)
+    // The collector is not a wall: momentum swallowed by the intake is
+    // not included.
+    satelliteForce
+    {
+        type            forces;
+        libs            (forces);
+        writeControl    timeStep;
+        writeInterval   1;
+        timeStart       $tAverage;
+        patches         (satellite);
+        directForceDensity true;
+        fDName          fD;
+        CofR            (0 0 0);
+        log             false;
+    }
+}
+
+// ************************************************************************* //

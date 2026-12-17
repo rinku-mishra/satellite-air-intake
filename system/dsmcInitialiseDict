@@ -1,0 +1,32 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      dsmcInitialiseDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Fill the box with the undisturbed atmosphere at t = 0 (impulsive start:
+// the satellite appears in an already streaming gas).
+
+#include "caseParameters"
+
+numberDensities
+{
+    O       $nO;
+    N2      $nN2;
+    O2      $nO2;
+};
+
+temperature     $Tinf;
+velocity        ($Ux $Uy 0);
+
+// ************************************************************************* //

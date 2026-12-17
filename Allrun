@@ -1,0 +1,80 @@
+#!/bin/sh
+#------------------------------------------------------------------------------
+# Satellite air intake in very low Earth orbit (200 km), dsmcFoam.
+#
+#   ./Allrun              mesh, initialise, run both phases on 4 cores
+#   ./Allrun -np 8        use 8 MPI ranks (1 = serial)
+#   ./Allrun -no-movie    skip the particle snapshots of phase 1 (saves ~2 GB)
+#
+# Needs OpenFOAM v2606 (openfoam.com) sourced. Times and sizes: see README.md.
+#------------------------------------------------------------------------------
+cd "${0%/*}" || exit 1
+. ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
+
+np=4
+movie=true
+while [ "$#" -gt 0 ]
+do
+    case "$1" in
+        -np)        np="$2"; shift ;;
+        -no-movie)  movie=false ;;
+        *)          echo "unknown option $1"; exit 1 ;;
+    esac
+    shift
+done
+
+# ---- Mesh ------------------------------------------------------------------
+runApplication blockMesh
+runApplication topoSet                                  # cellSet gas
+runApplication subsetMesh gas -patch satellite -overwrite
+runApplication -s collector topoSet -dict system/topoSetDict.collector
+runApplication createPatch -overwrite
+runApplication checkMesh
+
+# ---- Fields and initial gas ------------------------------------------------
+restore0Dir
+
+if [ "$np" -gt 1 ]
+then
+    foamDictionary system/decomposeParDict -entry numberOfSubdomains -set "$np" > /dev/null 2>&1 2>&1
+    runApplication decomposePar
+    runParallel dsmcInitialise
+else
+    runApplication dsmcInitialise
+fi
+
+run()   # run dsmcFoam, serial or parallel, log suffix $1
+{
+    if [ "$np" -gt 1 ]
+    then
+        runParallel -s "$1" dsmcFoam
+    else
+        runApplication -s "$1" dsmcFoam
+    fi
+}
+
+# ---- Phase 1: start-up with particle snapshots -----------------------------
+if [ "$movie" = true ]
+then
+    echo 'phase movie;' > system/runPhase
+    run movie
+fi
+
+# ---- Phase 2: settle and average -------------------------------------------
+echo 'phase average;' > system/runPhase
+run average
+echo 'phase movie;' > system/runPhase    # as shipped
+
+if [ "$np" -gt 1 ]
+then
+    # particle snapshots stay in processor*/ (the renderer reads them there)
+    runApplication reconstructPar -no-lagrangian -latestTime
+fi
+runApplication postProcess -func writeCellCentres -latestTime
+
+# ---- Result ------------------------------------------------------------------
+if command -v python3 > /dev/null
+then
+    python3 post/intake_efficiency.py . --json efficiency.json | tee log.intake_efficiency
+fi
+#------------------------------------------------------------------------------

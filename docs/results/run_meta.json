@@ -1,0 +1,15 @@
+{
+ "dsmc_points": [
+  [
+   0,
+   0.827256938331862,
+   0.002997879507755048
+  ]
+ ],
+ "run": {
+  "particles": "\u2248 220 000",
+  "cells": "256 512",
+  "footer": "Reference run: OpenFOAM v2606 dsmcFoam, 6 MPI ranks on an Apple M1, 12 000 time steps of 2 \u00b5s (24 min of wall time). The start-up movie is from an earlier run of the same case. Atmosphere from NRLMSIS 2.1. Test-particle reference: 1 million molecules per species and angle."
+ },
+ "reading": "\n<p><strong>Four fifths of the gas gets through.</strong> Of the 73.7 \u00b5g/s that streams into the mouth, 61.0 \u00b5g/s reaches the collector. The beam explains most of it: the duct is only three widths long and the beam spreads by about \u00b17\u00b0, so roughly 60 % of the oxygen atoms cross without touching a wall. Of those that do hit a wall, about half still random-walk their way to the collector (try the toy above at 0\u00b0).</p>\n<p><strong>Heavier molecules do better.</strong> The test-particle values per species are 0.798 for O, 0.844 for N\u2082 and 0.854 for O\u2082. At the same temperature heavier molecules have a smaller thermal spread (a higher speed ratio <i>s</i>), so fewer of them clip the walls.</p>\n<p><strong>Pointing matters more than the wall model.</strong> At 10\u00b0 angle of attack the efficiency drops to 0.68, at 20\u00b0 to 0.47. The beam then hits the duct walls directly and becomes thermal gas, most of which leaks back out of the mouth. The DSMC point at 0\u00b0 agrees with the independent curve to 0.1 percentage points (0.2 standard errors).</p>\n<p><strong>The duct holds dense, slow gas.</strong> In steady state the duct contains 12.5 times the ambient density, mostly molecules that have hit a wall and move at a few hundred m/s. That backlog is what leaks out of the mouth, and it is the gas a thruster would have to ionise.</p>\n<p><strong>The drag is a second check.</strong> The averaged wall force on the satellite is 6.363 \u00b1 0.004 mN. Free-molecular flat-plate theory, which is exact for the outside of a box at 0\u00b0, gives 6.16 mN for the outer walls, and the test-particle code gives 0.20 mN for the duct walls: 6.36 mN in total, within 0.1 %. The momentum of the gas swallowed by the collector (at most 0.47 mN) is not included; a real thruster structure would feel it.</p>\n"
+}

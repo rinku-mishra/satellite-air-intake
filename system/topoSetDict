@@ -1,0 +1,48 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Step 1 of carving: select the gas cells = box minus (body minus duct).
+
+#include "caseParameters"
+
+yBody   #eval{ -$bodyHalfWidth };
+yDuct   #eval{ -$ductHalfWidth };
+
+actions
+(
+    {
+        name    gas;
+        type    cellSet;
+        action  new;
+        source  boxToCell;
+        box     (0 $yBody 0) ($bodyLength $bodyHalfWidth $bodyHalfWidth);
+    }
+    {
+        // put the duct back
+        name    gas;
+        type    cellSet;
+        action  subtract;
+        source  boxToCell;
+        box     (0 $yDuct 0) ($ductLength $ductHalfWidth $ductHalfWidth);
+    }
+    {
+        name    gas;
+        type    cellSet;
+        action  invert;
+    }
+);
+
+// ************************************************************************* //

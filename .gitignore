@@ -1,0 +1,15 @@
+# OpenFOAM output (regenerable)
+/0/
+/[0-9]*/
+!/0.orig/
+/processor*/
+/postProcessing/
+/constant/polyMesh/
+/log.*
+/system/runPhase.bak
+post/frames/
+post/figures/
+post/*.mp4
+__pycache__/
+.DS_Store
+/runs/

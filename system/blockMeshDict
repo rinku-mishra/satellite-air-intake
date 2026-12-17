@@ -1,0 +1,79 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// One uniform block filling the computational box. The satellite is carved
+// out afterwards (topoSet + subsetMesh), so that its faces line up exactly
+// with cell faces. Any face exposed by the carving goes to patch "satellite".
+
+#include "caseParameters"
+
+yMin    #eval{ -$yHalf };
+nx      #eval{ round(($xMax - $xMin)/$cellSize) };
+ny      #eval{ round(2*$yHalf/$cellSize) };
+nz      #eval{ round($zMax/$cellSize) };
+
+scale   1;
+
+vertices
+(
+    ($xMin $yMin  0)        // 0
+    ($xMax $yMin  0)        // 1
+    ($xMax $yHalf 0)        // 2
+    ($xMin $yHalf 0)        // 3
+    ($xMin $yMin  $zMax)    // 4
+    ($xMax $yMin  $zMax)    // 5
+    ($xMax $yHalf $zMax)    // 6
+    ($xMin $yHalf $zMax)    // 7
+);
+
+blocks
+(
+    hex (0 1 2 3 4 5 6 7) ($nx $ny $nz) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    // Open boundaries: the undisturbed atmosphere streams in through them
+    // (FreeStream model) and any molecule that reaches them is removed.
+    freestream
+    {
+        type patch;
+        faces
+        (
+            (0 4 7 3)   // upstream, x = xMin
+            (2 6 5 1)   // downstream, x = xMax
+            (1 5 4 0)   // y = -yHalf
+            (3 7 6 2)   // y = +yHalf
+            (4 5 6 7)   // z = zMax
+        );
+    }
+    symmetry
+    {
+        type symmetryPlane;
+        faces
+        (
+            (0 3 2 1)   // z = 0
+        );
+    }
+    // Empty here; subsetMesh fills it with the satellite surface.
+    satellite
+    {
+        type wall;
+        faces ();
+    }
+);
+
+// ************************************************************************* //

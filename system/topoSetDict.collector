@@ -1,0 +1,49 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      topoSetDict.collector;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Step 2, on the carved mesh:
+//  * collectorFaces: the end wall of the duct. createPatch turns it into the
+//    absorbing "collector" patch (the thruster entrance).
+//  * ductCore: cells in the middle 2/3 of the duct, where the intake mass
+//    flow is measured (see controlDict, function intakeMassFlow).
+
+#include "caseParameters"
+
+yDuct   #eval{ -$ductHalfWidth };
+xc0     #eval{ $ductLength - 0.25*$cellSize };
+xc1     #eval{ $ductLength + 0.25*$cellSize };
+xm0     #eval{ $ductLength/6 };
+xm1     #eval{ 5*$ductLength/6 };
+
+actions
+(
+    {
+        name    collectorFaces;
+        type    faceSet;
+        action  new;
+        source  boxToFace;
+        box     ($xc0 $yDuct 0) ($xc1 $ductHalfWidth $ductHalfWidth);
+    }
+    {
+        name    ductCore;
+        type    cellZoneSet;
+        action  new;
+        source  boxToCell;
+        box     ($xm0 $yDuct 0) ($xm1 $ductHalfWidth $ductHalfWidth);
+    }
+);
+
+// ************************************************************************* //

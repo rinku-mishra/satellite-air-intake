@@ -1,0 +1,37 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volScalarField;
+    object      boundaryT;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Temperature used by the boundary models:
+//  * open boundaries: temperature of the ambient gas that streams in
+//  * satellite: wall temperature for diffuse re-emission
+//  * collector: absorbing, nothing is injected (see boundaryU); the value
+//    only has to be non-zero
+
+#include "<system>/caseParameters"
+
+dimensions      [0 0 0 1 0 0 0];
+
+internalField   uniform 0;
+
+boundaryField
+{
+    freestream  { type fixedValue; value uniform $Tinf; }
+    satellite   { type fixedValue; value uniform $Twall; }
+    collector   { type fixedValue; value uniform $Tinf; }
+    symmetry    { type symmetryPlane; }
+}
+
+// ************************************************************************* //

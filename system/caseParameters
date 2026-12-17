@@ -1,0 +1,82 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      caseParameters;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Every number that defines the problem lives here. The mesh, the boundary
+// conditions and the DSMC settings all read it with #include.
+//
+// Geometry: a box-shaped satellite flying along +x with one square intake
+// duct cut into its front face. Only the half z >= 0 is meshed; the plane
+// z = 0 is a symmetry plane (specular reflection of molecules), which is exact
+// because the geometry and the flow are mirror-symmetric about it.
+//
+//        y
+//        ^      freestream patch on all outer faces except z = 0
+//        |   +--------------------------------------+
+//  flow  |   |        +---------------+             |
+//  ----> |   |        |   satellite   |             |
+//  ----> |   |   mouth|=====duct===|C |             |   C = collector
+//  ----> |   |        |   (wall)      |             |       (absorbing)
+//        |   |        +---------------+             |
+//        |   +--------------------------------------+---> x
+//           xMin      0          ductL   bodyL     xMax
+
+// ---- Orbit and atmosphere (NRLMSIS 2.1, 200 km, 0N 0E, 2019-06-21 12 UT,
+//      F10.7 = 150, Ap = 15; O + N2 + O2 carry 99 % of the mass) ----------
+Uorbit      7788;       // circular orbital speed at 200 km [m/s]
+alphaDeg    0;          // angle of attack in the x-y plane [deg]
+Tinf        988;        // neutral temperature [K]
+nO          3.551e15;   // number densities [1/m^3]
+nN2         2.918e15;
+nO2         1.241e14;
+Twall       300;        // satellite surface temperature [K]
+
+// ---- Gas-surface interaction (constant/dsmcProperties) -------------------
+// MaxwellianThermal    fully diffuse, full thermal accommodation (rough wall)
+// SpecularReflection   mirror reflection, no accommodation (ideal shiny wall)
+// MixedDiffuseSpecular diffuse with probability diffuseFraction, else mirror
+wallModel        MaxwellianThermal;
+diffuseFraction  1;     // used only by MixedDiffuseSpecular
+
+// ---- Satellite geometry [m] (must be multiples of cellSize) --------------
+bodyHalfWidth   0.3;    // body cross-section 0.6 m x 0.6 m
+bodyLength      1.2;
+ductHalfWidth   0.1;    // intake mouth 0.2 m x 0.2 m
+ductLength      0.6;    // duct length/width = 3
+
+// ---- Computational box [m] -----------------------------------------------
+xMin       -0.6;
+xMax        2.0;
+yHalf       0.9;        // box spans -yHalf..yHalf
+zMax        0.9;        // box spans 0..zMax (z = 0 symmetry plane)
+cellSize    0.025;
+
+// ---- DSMC numerics -------------------------------------------------------
+nEquivalentParticles  2e11;   // real molecules per simulated particle
+deltaT      2e-6;       // [s]; a free-stream molecule moves 0.6 cells per step
+
+// ---- Run phases [s] (see Allrun) -----------------------------------------
+tMovie      4e-3;       // phase 1: start-up, particle snapshots every dtFrame
+dtFrame     4e-5;
+tAverage    10e-3;      // time averaging starts here (duct filled)
+tEnd        24e-3;      // phase 2 ends here
+dtWindow    1e-3;       // averaging window = write interval in phase 2
+
+// ---- Derived (do not edit) -----------------------------------------------
+alphaRad    #eval{ degToRad($alphaDeg) };
+Ux          #eval{ $Uorbit*cos($alphaRad) };
+Uy          #eval{ $Uorbit*sin($alphaRad) };
+
+// ************************************************************************* //

@@ -1,0 +1,37 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      createPatchDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Move the duct end wall from "satellite" into its own patch "collector".
+// It is a plain patch (not a wall): every molecule reaching it leaves the
+// domain, i.e. it is counted as collected. Its boundaryU (0.orig) is chosen
+// so that the FreeStream model injects nothing there.
+
+pointSync false;
+
+patches
+(
+    {
+        name            collector;
+        patchInfo
+        {
+            type        patch;
+        }
+        constructFrom   set;
+        set             collectorFaces;
+    }
+);
+
+// ************************************************************************* //

@@ -1,0 +1,8 @@
+Satellite air intake, 7788 m/s, alpha = 0 deg, averaged 10-24 ms (14 windows)
+  mass flow into the mouth (full)    73.7337 ug/s
+  mass flow to the collector         60.9967 ug/s
+  collection efficiency eta           0.8273 +- 0.0030  (1 standard error)
+  per window: 0.819 0.842 0.822 0.818 0.827 0.842 0.828 0.822 0.805 0.840 0.841 0.827 0.815 0.833
+  drag on satellite walls              6.363 +- 0.004 mN   (Cd = 2.462 on the 0.6 m x 0.6 m front)
+  panel theory, outside walls only     6.164 mN   (duct interior: see tpmc_reference.py)
+  mean gas density in the duct          12.49 x ambient

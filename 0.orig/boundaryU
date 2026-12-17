@@ -1,0 +1,40 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  v2606                                 |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       volVectorField;
+    object      boundaryU;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Velocity used by the boundary models.
+//  * open boundaries: the oncoming atmosphere in the satellite frame
+//  * satellite: walls at rest
+//  * collector: FreeStream injects on every plain patch, with Bird's flux
+//      n c_mp [exp(-s^2) + sqrt(pi) s (1 + erf s)] / (2 sqrt(pi)),
+//    where s is the inward drift speed over the most probable thermal speed.
+//    A huge outward speed makes s -> -1e6 and the flux exactly 0.0 in
+//    floating point, so the collector only absorbs.
+
+#include "<system>/caseParameters"
+
+dimensions      [0 1 -1 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    freestream  { type fixedValue; value uniform ($Ux $Uy 0); }
+    satellite   { type fixedValue; value uniform (0 0 0); }
+    collector   { type fixedValue; value uniform (1e9 0 0); }
+    symmetry    { type symmetryPlane; }
+}
+
+// ************************************************************************* //

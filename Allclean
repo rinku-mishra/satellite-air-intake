@@ -1,0 +1,8 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1
+. ${WM_PROJECT_DIR:?}/bin/tools/CleanFunctions
+
+cleanCase0              # time dirs, processor*, logs, postProcessing, 0/
+rm -rf constant/polyMesh
+rm -rf post/frames post/cache
+#------------------------------------------------------------------------------
