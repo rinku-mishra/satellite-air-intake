@@ -30,8 +30,6 @@ Share of the air entering the intake that reaches the thruster:
 - Thruster takes everything: shiny walls win.
 - Thruster sends some air back: rough walls win, because they hold that air in the duct.
 
-More detail: [`docs/project_brief.md`](docs/project_brief.md).
-
 ## Running it
 
 Needs OpenFOAM v2606 (openfoam.com). The Python scripts need numpy and
