@@ -27,14 +27,10 @@ Share of the air entering the intake that reaches the thruster:
 | half rough | 10° | 83 % | 83 % |
 | shiny | 10° | 100 % | 100 % |
 
-- If the thruster takes everything, shiny walls win: every molecule gets through, at any angle.
-- If the thruster sends gas back, rough walls win: they hold the returning gas in the duct.
-  At a thruster capture of 30 %, rough walls deliver 49 % and shiny walls 30 %.
-- Rough walls pack the duct to 12.5 × ambient density; shiny walls leave it at ambient.
+- Thruster takes everything: shiny walls win.
+- Thruster sends some air back: rough walls win, because they hold that air in the duct.
 
-The back-flow curves come from a test-particle model (`post/tpmc_reference.py`),
-checked against dsmcFoam at the four points above. More detail is in
-[`docs/project_brief.md`](docs/project_brief.md). Movie: `docs/media/intake_walls.mp4`.
+More detail: [`docs/project_brief.md`](docs/project_brief.md).
 
 ## Running it
 

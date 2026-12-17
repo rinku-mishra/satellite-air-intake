@@ -142,7 +142,7 @@ def plot(R):
     for i, (s, al, et, se, _) in enumerate(pts):
         a1.plot(al, et, "D", ms=8, mfc="white", mec="#111", mew=1.5, zorder=5,
                 label="full DSMC run" if i == 0 else None)
-    a1.set_xlabel("angle to the flow  [deg]")
+    a1.set_xlabel("angle to the flow [deg]")
     a1.set_ylabel("share of air reaching the thruster")
     a1.set_xlim(-1, 31)
     a1.set_title("Thruster takes all the air", loc="left", fontsize=11.5)
@@ -156,23 +156,17 @@ def plot(R):
         ls, _ = STYLES[s]
         a2.plot(pp, tf * pp / (pp + (1 - pp) * tb), ls, color=COLORS[s], lw=2.2)
     pc = crossover(np.array(R["backflow"]["1"]["0"])[-1, 0], R["tau_b"]["1"][0])
-    a2.axvspan(0, pc, color="#257de0", alpha=0.07, lw=0)
-    a2.text(pc / 2, 0.93, "rough walls better", ha="center", fontsize=10.5, color="#222")
-    a2.text((1 + pc) / 2, 0.45, "shiny\nbetter", ha="center", va="center",
-            fontsize=10.5, color="#222")
     a2.text(0.42, 0.66, "rough", fontsize=10.5, color="#222", ha="right")
     a2.text(0.45, 0.36, "shiny", fontsize=10.5, color="#222", ha="left")
-    a2.set_xlabel("share the thruster takes (rest bounces back)")
+    a2.set_xlabel("share the thruster takes")
     a2.set_xlim(0, 1)
-    a2.set_title("Thruster sends some air back (aligned)", loc="left", fontsize=11.5)
+    a2.set_title("Thruster sends some air back", loc="left", fontsize=11.5)
 
     for ax in (a1, a2):
         ax.set_ylim(0, 1.05)
         ax.grid(alpha=0.25)
         ax.yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     a2.xaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
-    fig.suptitle("Rough or shiny intake walls? (satellite at 200 km)",
-                 fontsize=13, x=0.01, ha="left")
     os.makedirs(os.path.dirname(FIGURE), exist_ok=True)
     fig.savefig(FIGURE, dpi=200, bbox_inches="tight")
     print("wrote", FIGURE)
