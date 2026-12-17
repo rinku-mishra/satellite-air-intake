@@ -5,8 +5,6 @@
 #   ./Allrun              mesh, initialise, run both phases on 4 cores
 #   ./Allrun -np 8        use 8 MPI ranks (1 = serial)
 #   ./Allrun -no-movie    skip the particle snapshots of phase 1 (saves ~2 GB)
-#
-# Needs OpenFOAM v2606 (openfoam.com) sourced. Times and sizes: see README.md.
 #------------------------------------------------------------------------------
 cd "${0%/*}" || exit 1
 . ${WM_PROJECT_DIR:?}/bin/tools/RunFunctions
@@ -36,7 +34,7 @@ restore0Dir
 
 if [ "$np" -gt 1 ]
 then
-    foamDictionary system/decomposeParDict -entry numberOfSubdomains -set "$np" > /dev/null 2>&1 2>&1
+    foamDictionary system/decomposeParDict -entry numberOfSubdomains -set "$np" > /dev/null 2>&1
     runApplication decomposePar
     runParallel dsmcInitialise
 else
@@ -63,11 +61,10 @@ fi
 # ---- Phase 2: settle and average -------------------------------------------
 echo 'phase average;' > system/runPhase
 run average
-echo 'phase movie;' > system/runPhase    # as shipped
+echo 'phase movie;' > system/runPhase
 
 if [ "$np" -gt 1 ]
 then
-    # particle snapshots stay in processor*/ (the renderer reads them there)
     runApplication reconstructPar -no-lagrangian -latestTime
 fi
 runApplication postProcess -func writeCellCentres -latestTime

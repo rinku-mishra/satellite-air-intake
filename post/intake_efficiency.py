@@ -1,29 +1,7 @@
 #!/usr/bin/env python3
-"""Intake collection efficiency (and satellite drag) from a finished run.
+"""Collection efficiency, drag and duct density from a finished run.
 
-Reads only text files that dsmcFoam writes in postProcessing/:
-  intakeMassFlow   integral of momentumMean over the ductCore zone, at every
-                   write time of phase 2. momentumMean is a running average
-                   that starts at tAverage, so the average over one window
-                   [t_(k-1), t_k] follows exactly from two successive values:
-                       w_k = (A_k (t_k - t0) - A_(k-1) (t_(k-1) - t0)) / (t_k - t_(k-1))
-                   These window values are nearly independent samples and
-                   give the statistical error (standard error of the mean).
-  satelliteForce   force on the satellite walls from fDMean.
-  ductInventory    real molecules in the duct zone every 5 steps (start-up).
-
-Definitions
-  mdot   = integral(rho u_x dV over ductCore) / (length of ductCore)
-           (in steady state the net mass flow is the same at every
-           cross-section of the duct, so the volume integral is mdot times
-           the zone length)
-  mdot_in = sum over species of m_i * Gamma_i * A_mouth, with Gamma_i the
-           exact drifting-Maxwellian flux through the mouth plane (Bird 4.22)
-  eta    = mdot / mdot_in        mass collection efficiency
-  Both are for the meshed half (z >= 0); the ratio is the same for the whole.
-
-Usage:  python3 post/intake_efficiency.py [CASE_DIR] [--json out.json]
-Needs:  Python 3 standard library only.
+Usage: python3 post/intake_efficiency.py [CASE_DIR] [--json out.json]
 """
 import argparse
 import glob

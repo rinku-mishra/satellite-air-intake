@@ -14,12 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// The run has two phases. Allrun switches between them by rewriting the
-// one-line file system/runPhase ("phase movie;" or "phase average;"):
-//   movie,   0 -> tMovie: impulsive start; full particle snapshots every
-//                         dtFrame for the animation
-//   average, -> tEnd:     steady state; fields averaged from tAverage and
-//                         written every dtWindow (one averaging window)
+// Phase (movie or average) is set by Allrun in system/runPhase.
 
 #include "caseParameters"
 #include "runPhase"
@@ -51,9 +46,6 @@ adjustTimeStep  no;
 
 functions
 {
-    // Time averages of the sampled fields (rhoNMean, momentumMean, ...).
-    // DSMC fields from a single step are pure noise; only averages mean
-    // anything.
     fieldAverage1
     {
         type            fieldAverage;
@@ -74,11 +66,7 @@ functions
         );
     }
 
-    // THE RESULT. Integral of the averaged mass flux rho*u over the middle
-    // of the duct. In steady state the net axial mass flow mdot is the same
-    // at every cross-section, so  integral(rho u_x dV) = mdot * (length of
-    // the zone). post/intake_efficiency.py turns this into the collection
-    // efficiency eta = mdot / (rho_inf * U * A_mouth).
+    // Mass flow through the duct (post/intake_efficiency.py)
     intakeMassFlow
     {
         type            volFieldValue;
@@ -93,8 +81,7 @@ functions
         fields          (momentumMean);
     }
 
-    // Start-up monitor: real molecules in the duct and in the whole box,
-    // every 5 steps. Shows when the gas has settled.
+    // Start-up monitors
     ductInventory
     {
         type            volFieldValue;
@@ -121,12 +108,7 @@ functions
         fields          (rhoN);
     }
 
-    // Aerodynamic force on the satellite walls: momentum deposited by
-    // molecules in each step (fD), written every step and averaged in
-    // post/intake_efficiency.py. (In v2606, forces on the time-averaged
-    // fDMean returned values that jump from step to step, so it is not used.)
-    // The collector is not a wall: momentum swallowed by the intake is
-    // not included.
+    // Drag on the satellite walls, every step
     satelliteForce
     {
         type            forces;

@@ -1,24 +1,7 @@
 #!/usr/bin/env python3
-"""Render the start-up of the intake flow as a movie, from the dsmcFoam
-particle snapshots of phase 1 (every simulated molecule, every dtFrame).
+"""Movie of the start-up from the dsmcFoam particle snapshots (phase 1).
 
-What you see
-  * every simulated molecule as a short streak along its own velocity
-    (a motion-blur exposure of `--exposure` seconds), mirrored across the
-    symmetry plane z = 0 so that the whole satellite is shown
-  * colour = molecular speed: blue-white for the oncoming atmosphere
-    (~7.8 km/s), amber for molecules re-emitted by the walls (< 1.5 km/s,
-    they have been thermalised at 300 K)
-  * between two snapshots, molecules move ballistically (p + U t), exactly
-    as DSMC moves them between collisions; `--sub` frames are made per
-    snapshot. A wall hit inside a sub-frame interval shows up at the next
-    snapshot. Molecules carried into a wall are hidden by the depth test.
-  * molecules fade out over the last 0.25 m before the edge of the
-    computational box, so that the box itself does not show
-
-Usage:  python3 post/render_animation.py [CASE_DIR] [--size 1920x1080] [--sub 4]
-          [--out post/intake_startup.mp4] [--frames-only]
-Needs:  numpy, pillow, ffmpeg on PATH (matplotlib only for a nicer font)
+Usage: python3 post/render_animation.py [CASE_DIR] [--out post/intake_startup.mp4]
 """
 import argparse
 import glob

@@ -1,31 +1,8 @@
 #!/usr/bin/env python3
-"""Shiny (specular) or rough (diffuse) intake walls? Test-particle sweeps.
+"""Rough vs shiny walls: test-particle sweeps and figure.
 
-Uses the test-particle Monte Carlo of post/tpmc_reference.py on the same duct
-as the dsmcFoam case and asks two questions:
-
-  A. Pointing: collection efficiency eta against angle of attack, for
-     diffuse (sigma = 1), mixed (sigma = 0.5) and specular (sigma = 0) walls,
-     with a perfectly absorbing collector (the dsmcFoam case).
-  B. Back-flow: eta against the probability p that the thruster takes a
-     molecule that reaches it (the rest is re-emitted as thermal gas at the
-     wall temperature), at 0 and 10 degrees.
-
-For B there is an exact balance for this model (each re-emission forgets the
-past):  eta = tau_f p / (p + (1 - p) tau_b),  with tau_f the p = 1 efficiency
-and tau_b the probability that wall-temperature gas leaving the collector
-escapes through the mouth (Clausing factor of the duct for that wall model).
-The script computes tau_b separately and draws the balance as lines over the
-test-particle points: a check of both.
-
-dsmcFoam points are read from runs/*/efficiency.json (written by
-post/intake_efficiency.py --json), with the wall model from each run's
-system/caseParameters.
-
-Usage:  python3 post/wall_tradeoff.py [--compute] [--n 100000]
-        (--compute reruns the sweeps, a few minutes on one core; without it
-        the figure is redrawn from docs/results/wall_tradeoff.json)
-Needs:  numpy, matplotlib
+Usage: python3 post/wall_tradeoff.py [--compute]
+(without --compute the figure is redrawn from docs/results/wall_tradeoff.json)
 """
 import argparse
 import glob

@@ -1,32 +1,7 @@
 #!/usr/bin/env python3
-"""Rough or shiny intake walls: a square movie of molecule fates.
+"""Square movie of molecule fates in a rough and a shiny duct (test particles).
 
-Two copies of the intake duct, side view: rough (diffuse) walls on top,
-shiny (specular) walls below. Every molecule that enters the mouth is
-coloured by what happens to it in the end: green if the thruster takes it,
-red if it leaves through the mouth again. Grey molecules hit the front face
-of the satellite and never enter.
-
-Three acts, each in statistical steady state (the duct is pre-filled by
-starting the arrivals long before the act begins):
-  1. intake aligned with the flow, the thruster takes every molecule (p = 1)
-  2. intake 10 degrees off the flow, p = 1
-  3. aligned, the thruster takes only 30 % (p = 0.3) and re-emits the rest
-     into the duct as thermal gas at the wall temperature
-
-The counters are the mass of collected over collected-plus-escaped
-molecules, counted from the start of each act. In steady state this ratio is
-the collection efficiency eta.
-
-Model: the free-molecular test-particle Monte Carlo of post/tpmc_reference.py
-(3D square duct 0.2 m x 0.2 m x 0.6 m, O / N2 / O2 at 200 km, walls at
-300 K), followed molecule by molecule. The picture is the projection on the
-plane of the tilt; bounces off the side walls in z show up as kinks in
-mid-air. Time runs 200 microseconds per second of video.
-
-Usage:  python3 post/fate_movie.py [--out docs/media/intake_walls.mp4] [--size 1080]
-                                  [--preview SECONDS]   (one PNG frame per act)
-Needs:  numpy, pillow, ffmpeg (matplotlib only for the font)
+Usage: python3 post/fate_movie.py [--out docs/media/intake_walls.mp4] [--preview SECONDS]
 """
 import argparse
 import math

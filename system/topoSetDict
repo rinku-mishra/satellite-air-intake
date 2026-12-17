@@ -14,7 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Step 1 of carving: select the gas cells = box minus (body minus duct).
+// Gas cells = box minus (body minus duct)
 
 #include "caseParameters"
 

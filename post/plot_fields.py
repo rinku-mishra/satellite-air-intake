@@ -1,19 +1,10 @@
 #!/usr/bin/env python3
-"""Pictures and data of the time-averaged flow (latest time of the run).
+"""Figures of the time-averaged flow (latest time of the run) in post/figures/.
 
-Writes to post/figures/:
-  density_symmetry_plane.png   n / n_inf on the symmetry plane (log scale)
-  temperature_symmetry_plane.png  translational temperature
-  centreline.png               n / n_inf and mean u along the duct axis
-  startup.png                  molecules in the duct vs time
-  fields.json                  the same slices, coarsened, for the explainer
-
-Needs: numpy, matplotlib. Run after Allrun (it calls
-'postProcess -func writeCellCentres -latestTime', which this script reads).
+Usage: python3 post/plot_fields.py [CASE_DIR]   (after Allrun)
 """
 import argparse
 import glob
-import json
 import os
 import re
 import sys
@@ -177,18 +168,6 @@ def main():
     fig.savefig(os.path.join(outdir, "startup.png"))
     plt.close(fig)
 
-    # coarsened slices for the explainer (every 2nd cell, 3 significant digits)
-    def pack(arr):
-        return [[None if not np.isfinite(v) else float(f"{v:.3g}") for v in row] for row in arr]
-    st = 2
-    js = dict(time=float(t), cell=P["cellSize"] * st, x0=float(x[0]), y0=float(y[0]),
-              nx=len(x[::st]), ny=len(y[::st]),
-              n=pack(sn[::st, ::st].T), T=pack(sT[::st, ::st].T),
-              ux=pack(su[::st, ::st, 0].T),
-              axis_x=[float(v) for v in x[m]], axis_n=[float(f"{v:.4g}") for v in cl_n[m]],
-              axis_u=[float(f"{v:.4g}") for v in cl_u[m]],
-              startup_t=[float(v) for v in ti[::4] * 1e3], startup_n=[float(f"{v:.4g}") for v in ni[::4]])
-    json.dump(js, open(os.path.join(outdir, "fields.json"), "w"), separators=(",", ":"))
     print("wrote", ", ".join(sorted(os.listdir(outdir))), "in", outdir)
     return 0
 

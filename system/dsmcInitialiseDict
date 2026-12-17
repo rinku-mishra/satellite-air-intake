@@ -14,8 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Fill the box with the undisturbed atmosphere at t = 0 (impulsive start:
-// the satellite appears in an already streaming gas).
+// Box filled with the free stream at t = 0
 
 #include "caseParameters"
 

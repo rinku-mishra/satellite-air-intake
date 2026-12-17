@@ -14,10 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Move the duct end wall from "satellite" into its own patch "collector".
-// It is a plain patch (not a wall): every molecule reaching it leaves the
-// domain, i.e. it is counted as collected. Its boundaryU (0.orig) is chosen
-// so that the FreeStream model injects nothing there.
+// Duct end wall -> absorbing patch "collector"
 
 pointSync false;
 

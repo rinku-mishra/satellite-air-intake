@@ -14,11 +14,7 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Step 2, on the carved mesh:
-//  * collectorFaces: the end wall of the duct. createPatch turns it into the
-//    absorbing "collector" patch (the thruster entrance).
-//  * ductCore: cells in the middle 2/3 of the duct, where the intake mass
-//    flow is measured (see controlDict, function intakeMassFlow).
+// Duct end faces (collector) and the measuring zone ductCore
 
 #include "caseParameters"
 

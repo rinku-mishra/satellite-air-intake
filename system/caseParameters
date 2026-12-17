@@ -14,27 +14,9 @@ FoamFile
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-// Every number that defines the problem lives here. The mesh, the boundary
-// conditions and the DSMC settings all read it with #include.
-//
-// Geometry: a box-shaped satellite flying along +x with one square intake
-// duct cut into its front face. Only the half z >= 0 is meshed; the plane
-// z = 0 is a symmetry plane (specular reflection of molecules), which is exact
-// because the geometry and the flow are mirror-symmetric about it.
-//
-//        y
-//        ^      freestream patch on all outer faces except z = 0
-//        |   +--------------------------------------+
-//  flow  |   |        +---------------+             |
-//  ----> |   |        |   satellite   |             |
-//  ----> |   |   mouth|=====duct===|C |             |   C = collector
-//  ----> |   |        |   (wall)      |             |       (absorbing)
-//        |   |        +---------------+             |
-//        |   +--------------------------------------+---> x
-//           xMin      0          ductL   bodyL     xMax
+// All physical and numerical inputs. Only z >= 0 is meshed (z = 0 symmetry plane).
 
-// ---- Orbit and atmosphere (NRLMSIS 2.1, 200 km, 0N 0E, 2019-06-21 12 UT,
-//      F10.7 = 150, Ap = 15; O + N2 + O2 carry 99 % of the mass) ----------
+// ---- Orbit and atmosphere (NRLMSIS 2.1, 200 km) --------------------------
 Uorbit      7788;       // circular orbital speed at 200 km [m/s]
 alphaDeg    0;          // angle of attack in the x-y plane [deg]
 Tinf        988;        // neutral temperature [K]
@@ -43,10 +25,8 @@ nN2         2.918e15;
 nO2         1.241e14;
 Twall       300;        // satellite surface temperature [K]
 
-// ---- Gas-surface interaction (constant/dsmcProperties) -------------------
-// MaxwellianThermal    fully diffuse, full thermal accommodation (rough wall)
-// SpecularReflection   mirror reflection, no accommodation (ideal shiny wall)
-// MixedDiffuseSpecular diffuse with probability diffuseFraction, else mirror
+// ---- Walls: MaxwellianThermal (rough), SpecularReflection (shiny),
+//      MixedDiffuseSpecular (diffuseFraction rough) --------------------------
 wallModel        MaxwellianThermal;
 diffuseFraction  1;     // used only by MixedDiffuseSpecular
 
@@ -65,14 +45,14 @@ cellSize    0.025;
 
 // ---- DSMC numerics -------------------------------------------------------
 nEquivalentParticles  2e11;   // real molecules per simulated particle
-deltaT      2e-6;       // [s]; a free-stream molecule moves 0.6 cells per step
+deltaT      2e-6;       // [s]
 
 // ---- Run phases [s] (see Allrun) -----------------------------------------
-tMovie      4e-3;       // phase 1: start-up, particle snapshots every dtFrame
+tMovie      4e-3;       // phase 1: particle snapshots every dtFrame
 dtFrame     4e-5;
-tAverage    10e-3;      // time averaging starts here (duct filled)
+tAverage    10e-3;      // averaging starts
 tEnd        24e-3;      // phase 2 ends here
-dtWindow    1e-3;       // averaging window = write interval in phase 2
+dtWindow    1e-3;       // averaging window
 
 // ---- Derived (do not edit) -----------------------------------------------
 alphaRad    #eval{ degToRad($alphaDeg) };

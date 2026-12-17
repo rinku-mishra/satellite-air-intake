@@ -1,40 +1,10 @@
 #!/usr/bin/env python3
-"""Independent check of the intake result: test-particle Monte Carlo (TPMC).
+"""Test-particle Monte Carlo of the intake duct (free-molecular, no OpenFOAM).
 
-Written without OpenFOAM. In free-molecular flow (no collisions) the fate of
-each molecule entering the intake depends only on the duct walls, so it can be
-followed on its own:
+sigma: diffuse fraction of the walls (1 rough, 0 shiny).
+capture: probability that the thruster takes a molecule reaching the end.
 
-  1. Draw a molecule from the flux of a drifting Maxwellian gas through the
-     mouth plane (species mass, ambient T, orbital velocity, angle of attack).
-  2. Fly it in a straight line to the next wall of the square duct.
-  3. At a wall, with probability sigma re-emit it diffusely: cosine-law
-     direction, Maxwellian speed at the wall temperature (full accommodation,
-     same as MaxwellianThermal); otherwise reflect it like a mirror (flip the
-     normal velocity, same as SpecularReflection). sigma = 1 is the dsmcFoam
-     reference case, sigma = 0 a perfectly specular wall, anything between is
-     Maxwell's model (MixedDiffuseSpecular, diffuseFraction = sigma).
-  4. At the far end, with probability p the molecule is collected (the
-     thruster takes it). Otherwise it is re-emitted diffusely back into the
-     duct at the wall temperature (gas the thruster did not swallow and that
-     has thermalised in its chamber). p = 1 is the dsmcFoam case: a perfect
-     sink. A molecule that crosses the mouth outward is lost (once outside,
-     moving away from the flush front face, it cannot return).
-
-Note: the duct walls are parallel to the axis, so a mirror reflection never
-changes the axial velocity. With sigma = 0 and p = 1 every molecule that
-enters reaches the end: eta = 1 at any angle of attack. The price of mirror
-walls shows up only when p < 1: gas sent back by the thruster also streams
-straight out of the mouth, while a diffuse duct holds it back (Clausing).
-
-The mass collection efficiency is  eta = sum_i m_i G_i W_i / sum_i m_i G_i,
-with G_i the inflow number flux and W_i the transmitted fraction of species i.
-Gas outside the duct never matters: molecules re-emitted from the front face
-start in its plane and move away from it.
-
-Usage:  python3 post/tpmc_reference.py [CASE_DIR] [--n 400000] [--alpha 0 5 10]
-                [--sigma 1.0] [--capture 1.0]
-Needs:  numpy
+Usage: python3 post/tpmc_reference.py [CASE_DIR] [--alpha 0 10] [--sigma 1] [--capture 1]
 """
 import argparse
 import math
