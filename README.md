@@ -18,12 +18,14 @@ rough (diffuse) or shiny (specular) intake walls are better.
 
 ![rough vs shiny walls](docs/figures/wall_tradeoff.png)
 
-| walls | angle | collection efficiency (dsmcFoam) | test-particle model |
+Share of the air entering the intake that reaches the thruster:
+
+| walls | angle | full DSMC run | test-particle model |
 |---|---|---|---|
-| rough | 0° | 0.827 ± 0.003 | 0.827 |
-| rough | 10° | 0.684 ± 0.004 | 0.678 |
-| 50 % rough | 10° | 0.830 ± 0.003 | 0.829 |
-| shiny | 10° | 1.001 ± 0.003 | 1.000 |
+| rough | 0° | 83 % | 83 % |
+| rough | 10° | 68 % | 68 % |
+| half rough | 10° | 83 % | 83 % |
+| shiny | 10° | 100 % | 100 % |
 
 - If the thruster takes everything, shiny walls win: every molecule gets through, at any angle.
 - If the thruster sends gas back, rough walls win: they hold the returning gas in the duct.
