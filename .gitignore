@@ -13,3 +13,4 @@ post/*.mp4
 __pycache__/
 .DS_Store
 /runs/
+*.mp4
